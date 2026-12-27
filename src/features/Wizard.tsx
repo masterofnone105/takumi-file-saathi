@@ -907,7 +907,7 @@ export default function Wizard({ tool, mark, home }: Props) {
         {step === 3 && (
           <section>
             <h2>4. {steps[3]}</h2>
-            <p className="sub">आपकी फ़ाइल आपके डिवाइस पर ही तैयार हुई है। नीचे से डाउनलोड करें या साझा करें।</p>
+            <p className="sub">शशि जी, आपकी फ़ाइल आपके डिवाइस पर ही तैयार हुई है। नीचे से डाउनलोड करें या साझा करें।</p>
 
             <div className="resultlist">
               {results.map((r, idx) => {

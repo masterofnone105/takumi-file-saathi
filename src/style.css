@@ -7,5 +7,18 @@
 @media(max-width:680px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:184px}.herocopy{max-width:72%}.hero h1{font-size:1.7rem}.hero p{font-size:.87rem}.heroart{right:-2%}.sectionbar{margin-top:22px}.stepper li{flex-direction:column;text-align:center;gap:4px;font-size:.74rem}.toolcard{min-height:195px}.filters button{min-height:38px}.pagetitle{padding-top:4px}}
 @media(max-width:480px){main{padding:15px 14px 35px}header{padding:0 16px}.hero{padding:19px 15px;min-height:185px}.herocopy{max-width:77%}.hero h1{font-size:1.55rem;margin:7px 0}.hero p{max-width:195px}.heroart{width:33%;height:65%;top:17%;right:-3%}.greeting{font-size:.86rem}.heropriv{font-size:.64rem;margin-top:11px}.sectionbar{gap:7px;flex-wrap:wrap}.sectionbar h2{font-size:1.22rem}.filters button{font-size:.71rem;padding-inline:6px;min-height:36px}.filters{gap:0}.filters svg{width:12px}.cards{gap:10px}.toolcard{padding:14px 12px;min-height:192px}.cardtop{margin-bottom:12px}.tileicon{width:39px;height:39px;border-radius:10px}.tileicon svg{width:21px;height:21px}.category{font-size:.6rem;padding-inline:6px}.toolcard strong{font-size:1rem}.carddesc{font-size:.79rem;margin-bottom:12px}.cardaction{font-size:.78rem}.crumbroot,.crumbroot+svg{display:none}.fileitem .toolsrow{width:100%}.actions>*{flex:1}.panel{padding:15px}.guidebar{padding-block:10px}.headingline .tileicon{flex-shrink:0}.sidefoot{margin-top:auto}}
 @media(max-width:355px){.heroart{width:27%;right:-1%}.herocopy{max-width:83%}.cards{grid-template-columns:1fr}.toolcard{min-height:0}.cardtop{margin-bottom:9px}.toolcard strong{font-size:1.12rem}.filters svg{display:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@keyframes takumi-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes takumi-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes takumi-pulse{0%,100%{box-shadow:0 0 0 0 rgba(167,211,146,.55)}60%{box-shadow:0 0 0 6px rgba(167,211,146,0)}}
+.hero,.panel,.infopage{animation:takumi-enter .32s cubic-bezier(.22,1,.36,1) both}
+.toolcard{animation:takumi-enter .36s cubic-bezier(.22,1,.36,1) both}
+.toolcard:hover{transform:translateY(-3px);box-shadow:0 8px 22px #174c3d18}
+.toolcard:active{transform:translateY(0)}
+.heroart{animation:takumi-float 5.5s ease-in-out infinite}
+.statusdot{animation:takumi-pulse 2.6s ease-out infinite}
+.primary,.secondary,.smallbtn,.navitem{transition:background-color .16s ease,border-color .16s ease,transform .14s ease,box-shadow .16s ease}
+.primary:active,.secondary:active,.smallbtn:active{transform:scale(.985)}
+.resultitem,.fileitem{transition:border-color .18s ease,box-shadow .18s ease}
+.resultitem:hover,.fileitem:hover{border-color:#b8ccb9;box-shadow:0 3px 10px #174c3d0d}
 
