@@ -87,11 +87,12 @@ test('photos to PDF creates a valid 2-page PDF locally', async ({ page }) => {
   await expect(page.getByText(/2 पन्ने/)).toBeVisible()
   await page.getByRole('button', { name: /फ़ाइल तैयार करें/ }).click()
 
+  await page.getByLabel(/फ़ाइल का नाम बदलें/).fill('papa-aadhaar')
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /डाउनलोड करें/ }).click(),
   ])
-  expect(download.suggestedFilename()).toMatch(/\.pdf$/i)
+  expect(download.suggestedFilename()).toBe('papa-aadhaar.pdf')
 })
 
 test('merge PDFs combines two PDFs and rejects corrupt PDFs cleanly', async ({ page }) => {

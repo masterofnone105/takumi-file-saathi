@@ -58,6 +58,7 @@ export default function Wizard({ tool, mark, home }: Props) {
   const [settings, setSettings] = useState<Settings>({ ...defaults })
   const [pageItems, setPageItems] = useState<PageThumb[]>([])
   const [results, setResults] = useState<Result[]>([])
+  const [customNames, setCustomNames] = useState<Record<number, string>>({})
   const [previewUrls, setPreviewUrls] = useState<string[]>([])
   const [busyText, setBusyText] = useState('')
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
@@ -226,6 +227,9 @@ export default function Wizard({ tool, mark, home }: Props) {
         out = [await organizePdf(sources[0], pageItems)]
       }
       setResults(out)
+      setCustomNames(
+        Object.fromEntries(out.map((r, i) => [i, r.file.name.replace(/\.[^.]+$/, '')])),
+      )
       setStep(2)
     } catch (err) {
       setError(message(err))
@@ -249,11 +253,24 @@ export default function Wizard({ tool, mark, home }: Props) {
     mark(false)
   }
 
+  function namedFile(r: Result, idx: number): File {
+    const extMatch = r.file.name.match(/(\.[^.]+)$/)
+    const ext = extMatch ? extMatch[1] : ''
+    const raw = (customNames[idx] ?? '').trim()
+    const clean = raw
+      .replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g, '-')
+      .replace(/^[ .]+|[ .]+$/g, '')
+      .slice(0, 80)
+    const finalName = clean ? `${clean}${ext}` : r.file.name
+    if (finalName === r.file.name) return r.file
+    return new File([r.file], finalName, { type: r.file.type })
+  }
+
   async function handleZipDownload() {
     if (results.length < 2) return
     const zipFile = await createZipFile(
-      results.map((r) => r.file),
-      sources[0]?.file.name || 'पापा-फ़ाइल-साथी',
+      results.map((r, idx) => namedFile(r, idx)),
+      sources[0]?.file.name || 'तक़ुमी',
     )
     downloadFile(zipFile)
     setNotice('ज़िप (ZIP) फ़ाइल डाउनलोड के लिए भेजी गई।')
@@ -274,6 +291,7 @@ export default function Wizard({ tool, mark, home }: Props) {
     setSources([])
     setPageItems([])
     setResults([])
+    setCustomNames({})
     setError('')
     setNotice('')
     setSettings({ ...defaults })
@@ -892,27 +910,40 @@ export default function Wizard({ tool, mark, home }: Props) {
             <p className="sub">आपकी फ़ाइल आपके डिवाइस पर ही तैयार हुई है। नीचे से डाउनलोड करें या साझा करें।</p>
 
             <div className="resultlist">
-              {results.map((r, idx) => (
-                <div key={r.file.name + idx} className="resultitem">
-                  <strong>{r.file.name}</strong>
-                  <small>
-                    आकार: {size(r.file.size)}
-                    {r.pages ? ` · ${r.pages} पन्ने` : ''}
-                    {r.width && r.height ? ` · ${r.width} × ${r.height} पिक्सेल` : ''}
-                  </small>
-                  {r.warning && <div className="warn">{r.warning}</div>}
-                  <div className="controls">
-                    <button type="button" className="primary" onClick={() => downloadFile(r.file)}>
-                      <Download size={16} /> डाउनलोड करें
-                    </button>
-                    {canShareFiles([r.file]) && (
-                      <button type="button" className="secondary" onClick={() => handleShare([r.file])}>
-                        <Share2 size={16} /> साझा करें
+              {results.map((r, idx) => {
+                const ext = r.file.name.match(/(\.[^.]+)$/)?.[1] ?? ''
+                const finalFile = namedFile(r, idx)
+                return (
+                  <div key={r.file.name + idx} className="resultitem">
+                    <strong>{finalFile.name}</strong>
+                    <small>
+                      आकार: {size(r.file.size)}
+                      {r.pages ? ` · ${r.pages} पन्ने` : ''}
+                      {r.width && r.height ? ` · ${r.width} × ${r.height} पिक्सेल` : ''}
+                    </small>
+                    <label className="field" style={{ marginTop: 10, maxWidth: 420 }}>
+                      फ़ाइल का नाम बदलें (अंत में {ext} अपने-आप रहेगा)
+                      <input
+                        type="text"
+                        value={customNames[idx] ?? ''}
+                        placeholder={r.file.name.replace(/\.[^.]+$/, '')}
+                        onChange={(e) => setCustomNames((prev) => ({ ...prev, [idx]: e.target.value }))}
+                      />
+                    </label>
+                    {r.warning && <div className="warn">{r.warning}</div>}
+                    <div className="controls">
+                      <button type="button" className="primary" onClick={() => downloadFile(finalFile)}>
+                        <Download size={16} /> डाउनलोड करें
                       </button>
-                    )}
+                      {canShareFiles([finalFile]) && (
+                        <button type="button" className="secondary" onClick={() => handleShare([finalFile])}>
+                          <Share2 size={16} /> साझा करें
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
 
             {results.length > 1 && (
@@ -921,7 +952,7 @@ export default function Wizard({ tool, mark, home }: Props) {
                   <FileArchive size={16} /> सभी फ़ाइलें ZIP में डाउनलोड करें
                 </button>
                 {allShareable && (
-                  <button type="button" className="secondary" onClick={() => handleShare(results.map((r) => r.file))}>
+                  <button type="button" className="secondary" onClick={() => handleShare(results.map((r, idx) => namedFile(r, idx)))}>
                     <Share2 size={16} /> सभी साझा करें
                   </button>
                 )}
