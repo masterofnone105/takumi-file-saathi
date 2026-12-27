@@ -391,6 +391,9 @@ export default function Wizard({ tool, mark, home }: Props) {
               <>
                 <p className="sub">
                   चुनी गई फ़ाइलें: <strong>{sources.length}</strong>
+                  {isMultiFile && sources.length > 1
+                    ? ' — इसी क्रम में जुड़ेंगी। क्रम बदलने के लिए ‘ऊपर’ या ‘नीचे’ दबाएँ।'
+                    : ''}
                 </p>
                 <div className="filelist">
                   {sources.map((s, idx) => (
@@ -403,7 +406,10 @@ export default function Wizard({ tool, mark, home }: Props) {
                         />
                       )}
                       <div className="fileinfo">
-                        <strong>{s.file.name}</strong>
+                        <strong>
+                          {isMultiFile ? `${idx + 1}. ` : ''}
+                          {s.file.name}
+                        </strong>
                         <small>
                           आकार: {size(s.file.size)}
                           {isImageTool
@@ -411,6 +417,7 @@ export default function Wizard({ tool, mark, home }: Props) {
                             : s.pages > 0
                               ? ` · ${s.pages} पन्ने`
                               : ' · पासवर्ड से सुरक्षित'}
+                          {s.rotation ? ` · ${s.rotation}° घुमाया` : ''}
                         </small>
                       </div>
                       <div className="toolsrow">
@@ -433,7 +440,7 @@ export default function Wizard({ tool, mark, home }: Props) {
                               aria-label={`${s.file.name} ऊपर ले जाएँ`}
                               onClick={() => moveSource(idx, -1)}
                             >
-                              <ArrowUp size={15} />
+                              <ArrowUp size={15} /> ऊपर
                             </button>
                             <button
                               type="button"
@@ -442,7 +449,7 @@ export default function Wizard({ tool, mark, home }: Props) {
                               aria-label={`${s.file.name} नीचे ले जाएँ`}
                               onClick={() => moveSource(idx, 1)}
                             >
-                              <ArrowDown size={15} />
+                              <ArrowDown size={15} /> नीचे
                             </button>
                           </>
                         )}
@@ -525,10 +532,10 @@ export default function Wizard({ tool, mark, home }: Props) {
                       </div>
                       <div className="toolsrow">
                         <button type="button" className="smallbtn" disabled={idx === 0} onClick={() => moveSource(idx, -1)} aria-label="ऊपर ले जाएँ">
-                          <ArrowUp size={15} />
+                          <ArrowUp size={15} /> ऊपर
                         </button>
                         <button type="button" className="smallbtn" disabled={idx === sources.length - 1} onClick={() => moveSource(idx, 1)} aria-label="नीचे ले जाएँ">
-                          <ArrowDown size={15} />
+                          <ArrowDown size={15} /> नीचे
                         </button>
                       </div>
                     </div>
@@ -805,10 +812,10 @@ export default function Wizard({ tool, mark, home }: Props) {
                             <RotateCw size={15} /> घुमाएँ
                           </button>
                           <button type="button" className="smallbtn" disabled={idx === 0} onClick={() => movePage(idx, -1)} aria-label="ऊपर ले जाएँ">
-                            <ArrowUp size={15} />
+                            <ArrowUp size={15} /> ऊपर
                           </button>
                           <button type="button" className="smallbtn" disabled={idx === pageItems.length - 1} onClick={() => movePage(idx, 1)} aria-label="नीचे ले जाएँ">
-                            <ArrowDown size={15} />
+                            <ArrowDown size={15} /> नीचे
                           </button>
                           <button type="button" className="smallbtn" onClick={() => removePage(idx)}>
                             <Trash2 size={15} /> हटाएँ
